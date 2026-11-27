@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR Code Studio</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            color: #192c2a;
+            background: #eaf1ee;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { margin: 0; }
+
+        main {
+            max-width: 64rem;
+            margin-inline: auto;
+            padding: clamp(2rem, 7vw, 5rem) 1.25rem;
+        }
+
+        h1 {
+            margin: 0 0 1.5rem;
+            font-size: clamp(2rem, 6vw, 3.75rem);
+            letter-spacing: -0.055em;
+        }
+
+        .studio {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 1rem;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: clamp(1.25rem, 4vw, 2rem);
+            border: 1px solid #c8d7d1;
+            border-radius: 1.25rem;
+            background: #fff;
+        }
+
+        label, h2 {
+            display: block;
+            margin: 0 0 0.75rem;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        textarea, input, select {
+            display: block;
+            width: 100%;
+            padding: 0.85rem;
+            border: 1px solid #869e95;
+            border-radius: 0.75rem;
+            background: #f7faf9;
+            color: inherit;
+            font: inherit;
+        }
+
+        textarea { min-height: 12rem; resize: vertical; }
+
+        details { margin-top: 1rem; }
+        summary { cursor: pointer; font-weight: 700; }
+
+        .settings-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.75rem 1.125rem;
+            border: 0;
+            border-radius: 0.65rem;
+            background: #125c4f;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) { background: #0b493e; }
+        button:disabled { opacity: 0.7; cursor: wait; }
+
+        :focus-visible {
+            outline: 3px solid #167965;
+            outline-offset: 3px;
+        }
+
+        .preview {
+            display: grid;
+            min-height: 16rem;
+            place-items: center;
+        }
+
+        .preview img {
+            max-width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .preview p { color: #455e58; text-align: center; }
+        .error { color: #9a2c23; }
+        .error:empty { margin: 0; }
+
+        @media (max-width: 639px) {
+            .studio { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>QR Code Studio</h1>
+    <div class="studio">
+        <form class="panel" id="qr-form">
+            <label for="contents">Text or URL</label>
+            <textarea id="contents" name="contents">Hello world</textarea>
+            <details>
+                <summary>Settings</summary>
+                <div class="settings-fields">
+                    <div>
+                        <label for="size">Size (px)</label>
+                        <input id="size" name="size" type="text" inputmode="numeric" value="250">
+                    </div>
+                    <div>
+                        <label for="correction">Error correction</label>
+                        <select id="correction" name="correction">
+                            <option value="L" selected>Low (L)</option>
+                            <option value="M">Medium (M)</option>
+                            <option value="Q">Quartile (Q)</option>
+                            <option value="H">High (H)</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+            <button type="submit">Generate QR code</button>
+            <p class="error" id="error" role="alert"></p>
+        </form>
+        <section class="panel" aria-labelledby="preview-heading">
+            <h2 id="preview-heading">Preview</h2>
+            <div class="preview">
+                <img id="qr-image" src="/api/qrcode?contents=Hello%20world"
+                     alt="QR code for Hello world">
+                <p id="preview-status" role="status" hidden></p>
+            </div>
+        </section>
+    </div>
+</main>
+<script>
+    const form = document.querySelector('#qr-form');
+    const contents = document.querySelector('#contents');
+    const size = document.querySelector('#size');
+    const correction = document.querySelector('#correction');
+    const button = form.querySelector('button');
+    const error = document.querySelector('#error');
+    const image = document.querySelector('#qr-image');
+    const previewStatus = document.querySelector('#preview-status');
+    let previewUrl;
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+
+        button.disabled = true;
+        error.textContent = '';
+        image.hidden = true;
+        image.removeAttribute('src');
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = undefined;
+        }
+        previewStatus.hidden = false;
+        previewStatus.textContent = 'Generating QR code…';
+
+        try {
+            const requestedSize = size.value.trim();
+            if (!/^-?\d+$/.test(requestedSize)) {
+                throw new Error('Enter a whole number for size');
+            }
+
+            const query = new URLSearchParams({
+                contents: contents.value,
+                size: requestedSize,
+                correction: correction.value
+            });
+            const response = await fetch(`/api/qrcode?${query}`);
+            if (!response.ok) {
+                const details = await response.json().catch(() => null);
+                throw new Error(details?.error || 'Could not generate a QR code. Please try again.');
+            }
+
+            previewUrl = URL.createObjectURL(await response.blob());
+            image.src = previewUrl;
+            image.alt = 'Generated QR code';
+            image.hidden = false;
+            previewStatus.hidden = true;
+        } catch (failure) {
+            error.textContent = failure.message;
+            previewStatus.textContent = 'No QR code to preview';
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

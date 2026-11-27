@@ -77,7 +77,7 @@ class QRCodeApiTest {
                 Arguments.of("geo:-27.07,109.21", 150, "gif", "L", "gif"),
                 Arguments.of("tel:1234567890", 350, "jpeg", "M", "jpeg"),
                 Arguments.of("https://example.com/?a=1&b=2", 200, "PNG", "q", "png"),
-                Arguments.of("smsto:1234567890:texting!", 200, "png", "H", "png"),
+                Arguments.of("smsto:1234567890:texting!", 350, "png", "H", "png"),
                 Arguments.of("BEGIN:VCARD\nVERSION:3.0\nFN:Jane Doe\nEND:VCARD", 250, "png", "M", "png"),
                 Arguments.of("  hello world  ", 250, "png", "L", "png")
         );

@@ -1,4 +1,4 @@
-package qrcodeapi;
+package qrcodeapi.exceptions;
 
 public class QRCodeCapacityException extends RuntimeException {
     public QRCodeCapacityException(Throwable cause) {
