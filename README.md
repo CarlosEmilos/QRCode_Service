@@ -1,7 +1,10 @@
 # QRCode Service
 
-A Spring Boot REST API that generates scannable PNG, JPEG, and GIF QR codes
+A Spring Boot REST API, with a tiny frontend, that generates scannable QR codes
 from text using ZXing.
+
+<img width="1260" height="726" alt="billede" src="https://github.com/user-attachments/assets/a420efaa-043f-4fa2-a6c5-c3ea7fdb54c8" />
+
 
 ## Quick demo
 
