@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import java.awt.image.BufferedImage;
 
 @Component
-public class Configuration {
+public class ImageMessageConverterConfiguration {
     @Bean
     public HttpMessageConverter<BufferedImage> bufferedImageHttpMessageConverter() {
         return new BufferedImageHttpMessageConverter();

@@ -13,7 +13,7 @@ import java.util.Map;
 
 public class QRCodeCreator {
 
-    public static BufferedImage createQRCode(String contents, int size, String correction){
+    public static BufferedImage createQRCode(String contents, int size, String correction) {
 
         QRCodeWriter writer = new QRCodeWriter();
         Map<EncodeHintType, ?> hints = Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.valueOf(correction.toUpperCase()));
@@ -22,8 +22,10 @@ public class QRCodeCreator {
 
             return MatrixToImageWriter.toBufferedImage(bitMatrix);
         } catch (WriterException e) {
-            // handle the WriterException
+            if ("Data too big".equalsIgnoreCase(e.getMessage())){
+                throw new QRCodeCapacityException(e);
+            }
+            throw new IllegalStateException("Could not encode QR code", e);
         }
-        return null;
     }
 }

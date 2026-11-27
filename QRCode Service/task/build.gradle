@@ -1,35 +1,37 @@
-buildscript {
-    apply plugin: 'hyperskill'
-
-    repositories {
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath "org.springframework.boot:spring-boot-gradle-plugin:$hs.spring.bootVersion"
-        classpath "io.spring.gradle:dependency-management-plugin:$hs.spring.dependencyManagementVersion"
-    }
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
 }
-
-apply plugin: 'java'
-apply plugin: 'org.springframework.boot'
-apply plugin: 'io.spring.dependency-management'
 
 repositories {
     mavenCentral()
 }
 
-sourceSets.main.resources.srcDirs = ["src/resources"]
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        resources.srcDirs = ['src/resources']
+    }
+    test {
+        java.srcDirs = ['test']
+    }
+}
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.google.zxing:core:3.5.2'
     implementation 'com.google.zxing:javase:3.5.2'
 
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-test {
-    jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED'
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }
